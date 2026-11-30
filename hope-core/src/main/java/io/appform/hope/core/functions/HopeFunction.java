@@ -17,7 +17,6 @@ package io.appform.hope.core.functions;
 import com.google.common.reflect.TypeToken;
 import io.appform.hope.core.Value;
 import io.appform.hope.core.visitors.Evaluator;
-import lombok.Getter;
 
 /**
  * An abstraction for a function that takes a variable number (zero or more) of parameters that evaluate to {@link Value}
@@ -25,8 +24,17 @@ import lombok.Getter;
  */
 public abstract class HopeFunction<T extends Value> {
 
-    @Getter
-    private final TypeToken<T> returnType = new TypeToken<T>(getClass()) { };
+    /* Resolved lazily: functions are instantiated on every evaluation and building a TypeToken is expensive. */
+    private volatile TypeToken<T> returnType;
+
+    public TypeToken<T> getReturnType() {
+        TypeToken<T> type = returnType;
+        if (type == null) {
+            type = new TypeToken<T>(getClass()) { };
+            returnType = type;
+        }
+        return type;
+    }
 
     public abstract T apply(Evaluator.EvaluationContext evaluationContext);
 }
